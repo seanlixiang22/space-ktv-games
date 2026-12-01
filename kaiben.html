@@ -574,6 +574,12 @@ body.kb .btWrap{align-items:center!important;padding:0 6px!important}
   .kbWrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);grid-template-areas:'a a' 'b b' 'm s';align-items:start}
   .arena{grid-area:a}.benchRow{grid-area:b}.machine{grid-area:m}.sideP{grid-area:s}
 }
+/* 名字颜色 = 稀有度：R 蓝 · SR 紫 · SSR 金 · UR 红 · 闪卡彩虹 */
+:root{--nR:#8fc4ff;--nSR:#d19cff;--nSSR:#ffd36a;--nUR:#ff6070}
+.rn-R{color:var(--nR)!important}.rn-SR{color:var(--nSR)!important}.rn-SSR{color:var(--nSSR)!important;text-shadow:0 0 6px #e7b24a88}.rn-UR{color:var(--nUR)!important;text-shadow:0 0 6px #ff3b5088}
+.rn-F{background:linear-gradient(90deg,#ff8a8a,#ffd36a,#9dff8a,#8fd0ff,#d19cff,#ff8a8a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:rnFlow 2s linear infinite}
+@keyframes rnFlow{to{background-position:200% 0}}
+.rarityKey{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:700}
 </style>
 </head>
 <body class="kb">
@@ -1712,13 +1718,13 @@ let sel=null;
 function showUnit(id){const u=R.units.find(v=>v.id===id);if(!u)return;const c=C[u.k],T=STAR_LV[c.r];
   const others=R.units.filter(v=>v!==u).sort((a,b)=>(a.x!=null)-(b.x!=null)||absorbVal(a)-absorbVal(b));
   const nxt=u.star<3?`下一星需 ${T[u.star-1]} 级`:'已满星';
-  modal(`<div class="ud">${av(c.look,u.k)}<div class="info"><h2>${esc(c.n)} <span style="color:var(--${c.r})">${c.r}</span>${u.flash?' ✨闪':''}</h2>
+  modal(`<div class="ud">${av(c.look,u.k)}<div class="info"><h2><span class="${u.flash?'rn-F':'rn-'+c.r}">${esc(c.n)}</span> <span style="color:var(--${c.r})">${c.r}</span>${u.flash?' ✨闪':''}</h2>
      <p>${CL[c.cls].ic} ${CL[c.cls].n} · ${esc(BOOKS[c.b]||'')} · ${esc(c.role)}</p>
      <p>${'★'.repeat(u.star)} · 吸收等级 ${u.lv}（${nxt}）· 属性 ×${unitMul(u).toFixed(2)}</p>
      <p>技能「${esc(c.sk)}」：${esc(c.sd)}</p>
      ${u.br.map((b,i)=>`<div class="perkLine">分支 ${'★'.repeat(i+2)}：${BR[c.cls][i][b].n} — ${BR[c.cls][i][b].d}</div>`).join('')}</div></div>
    <h3 style="margin:14px 0 4px;font-size:15px">吸收别的角色 <span class="mut" style="font:12px 'Noto Sans SC'">被吸收的会消失，${esc(c.n)} 涨等级</span></h3>
-   <div class="feedList">${others.length?others.map(v=>`<div class="uc ${C[v.k].r}" data-feed="${v.id}:${u.id}"><span class="cl">${CL[C[v.k].cls].ic}</span>${av(C[v.k].look,v.k)}<b>${esc(C[v.k].n)}</b><i>+${absorbVal(v)+(R.cores.includes('recycle')?1:0)} 级${v.x!=null?' · 在阵':''}</i></div>`).join(''):'<p class="mut">没有可吸收的角色</p>'}</div>
+   <div class="feedList">${others.length?others.map(v=>`<div class="uc ${C[v.k].r}" data-feed="${v.id}:${u.id}"><span class="cl">${CL[C[v.k].cls].ic}</span>${av(C[v.k].look,v.k)}<b class="rn-${C[v.k].r}">${esc(C[v.k].n)}</b><i>+${absorbVal(v)+(R.cores.includes('recycle')?1:0)} 级${v.x!=null?' · 在阵':''}</i></div>`).join(''):'<p class="mut">没有可吸收的角色</p>'}</div>
    <div class="row" style="margin-top:14px;justify-content:flex-end">
     ${u.x!=null?`<button data-down="${u.id}">↩ 下阵</button>`:`<button data-up="${u.id}" ${field().length>=R.fieldCap?'disabled':''}>⬆ 上阵</button>`}
     <button data-sell="${u.id}">卖出 +${sellPrice(u)} 金币</button><button class="pri" data-closem>好</button></div>`)}
@@ -1758,7 +1764,7 @@ function startWave(){
     if(b.bossK==='bernard')N.filter(x=>x!==b).forEach(x=>statUp(x,{atk:.2}))});
   if(R.cores.includes('grail')&&R.wave1.grail){R.gold+=R.wave1.grail;toast(`🏆 贪婪圣杯：领取 ${R.wave1.grail} 金币`);R.wave1.grail=0}
   R.inBattle=1;saveM();
-  renderBattle();const stg=$('#btStage');if(stg)stg.style.backgroundImage='url('+sceneURL()+')';
+  renderBattle();battle.units.forEach(x=>{const el=document.getElementById('u'+x.id),nm=el&&el.querySelector('.bnm');if(nm&&x.key&&C[x.key])nm.classList.add(x.ru&&x.ru.flash?'rn-F':'rn-'+C[x.key].r)});const stg=$('#btStage');if(stg)stg.style.backgroundImage='url('+sceneURL()+')';
   const bb=$('.btBtns');if(bb){bb.insertAdjacentHTML('afterbegin','<button id="bLever" class="bLever">🎰 拉杆</button>');$('#spd').textContent='×'+battle.speed}
   battle.timer=setInterval(()=>{for(let i=0;i<battle.speed;i++)if(!step(.1))break;drawBattle()},100);
 }
@@ -1871,7 +1877,7 @@ function renderTop(){const W=R.waves[R.wave-1];
   $('#kbWave').innerHTML=`${esc(STG[R.stage].n)} · <b>第 ${R.wave}/${R.waves.length} 波</b>${W.boss?'<span class="tagB">首领</span>':W.judge?'<span class="tagJ">审判</span>':''}`;
   $('#kbRes').innerHTML=`<span class="hp">❤️ <b>${R.hearts}</b></span><span class="gd">💰 <b>${R.gold}</b></span><span class="es">💎 <b>${R.ess}</b></span>`}
 function renderSlot(){const cs=cellsEl();R.grid.forEach((c,i)=>{cs[i].classList.remove('spin');paintCell(cs[i],c,i)})}
-function ucHTML(u,extra=''){const c=C[u.k];return `<div class="uc ${c.r} ${u.flash?'flash':''} ${sel===u.id?'sel':''} ${extra}" data-u="${u.id}"><span class="cl">${CL[c.cls].ic}</span><span class="rr">${c.r}</span>${av(c.look,u.k)}<b>${esc(c.n)}</b><i>${'★'.repeat(u.star)} Lv${u.lv}</i><div class="xp"><s style="width:${xpPct(u)}%"></s></div></div>`}
+function ucHTML(u,extra=''){const c=C[u.k];return `<div class="uc ${c.r} ${u.flash?'flash':''} ${sel===u.id?'sel':''} ${extra}" data-u="${u.id}"><span class="cl">${CL[c.cls].ic}</span><span class="rr">${c.r}</span>${av(c.look,u.k)}<b class="${u.flash?'rn-F':'rn-'+c.r}">${esc(c.n)}</b><i>${'★'.repeat(u.star)} Lv${u.lv}</i><div class="xp"><s style="width:${xpPct(u)}%"></s></div></div>`}
 function xpPct(u){const T=STAR_LV[C[u.k].r];if(u.star>=3)return 100;const lo=u.star===1?0:T[0],hi=T[u.star-1];return Math.min(100,(u.lv-lo)/(hi-lo)*100)}
 /* ================= 事件 ================= */
 document.addEventListener('click',e=>{
@@ -1943,6 +1949,7 @@ async function botRun(stage,diff,opt={}){
 }
 window.__K.botRun=botRun;
 
+const rn=(k,f)=>f?'rn-F':'rn-'+(C[k]?C[k].r:'R');
 /* ================= 备战界面：战场（拖拽布阵）+ 老虎机 + 商店页 ================= */
 const sceneURL=()=>`kaiben/s${(R?R.stage:M.stage)+1}.webp`;
 function renderAll(){if(SIM()||!R)return;document.body.className='kb';
@@ -1954,7 +1961,7 @@ function buildPrep(){
   $('#app').innerHTML=`<header class="kbTop"><h1 data-home2>开本<span>·</span>大吉</h1><div class="kbWave" id="kbWave"></div><div class="kbRes" id="kbRes"></div><button id="ssBtn" class="ssBtn" type="button"></button></header>
   <div class="kbWrap">
    <section class="arena" id="arena" style="background-image:url(${sceneURL()})"><div class="arenaShade"></div><div class="deploy" id="deploy"><span>布阵区 · 拖动角色</span></div><div class="pf" id="pf"></div><div class="arenaTag" id="arenaTag"></div></section>
-   <div class="benchRow"><div class="benchLab"><b>备战席</b><small id="benchTxt"></small></div><div class="bench" id="benchBox"></div></div>
+   <div class="benchRow"><div class="benchLab"><b>备战席</b><small id="benchTxt"></small><div class="rarityKey" id="rkey"></div></div><div class="bench" id="benchBox"></div></div>
     <div class="machine" id="machine">
      <div class="bulbs">${'<i></i>'.repeat(13)}</div>
      <div class="mTitle">开 本 大 吉</div>
@@ -1988,8 +1995,8 @@ const fpos=(x,y,W,H)=>{const ty=Math.max(0,Math.min(1,y/FH));return{x:W*.03+x/FW
 function renderField(){const pf=$('#pf');if(!pf)return;const W=pf.clientWidth,H=pf.clientHeight;
   const us=field(),en=enemySpots(R.waves[R.wave-1]);const base=Math.min(H*.3,W*.085);
   const tile=(o,cls,inner,id)=>{const p=fpos(o.x,o.y,W,H);return `<div class="pu ${cls}" ${id?`data-drag="${id}"`:''} style="left:${p.x}px;top:${p.y}px;--w:${base*p.s}px;z-index:${Math.round(p.y)}">${inner}</div>`};
-  pf.innerHTML=en.map(o=>tile(o,'en'+(o.e.boss?' boss':''),`${av(o.base.look,o.e.k||o.e.e)}<b>${o.e.boss?'👑':''}${esc(o.base.n)}</b>`))
-   +us.map(u=>tile(u,`mine ${C[u.k].r} ${u.flash?'flash':''}`,`${av(C[u.k].look,u.k)}<b>${esc(C[u.k].n)}</b><i>${'★'.repeat(u.star)}</i>`,u.id)).join('');
+  pf.innerHTML=en.map(o=>tile(o,'en'+(o.e.boss?' boss':''),`${av(o.base.look,o.e.k||o.e.e)}<b>${o.e.boss?'👑':''}<span class="${o.e.k?rn(o.e.k):''}">${esc(o.base.n)}</span></b>`))
+   +us.map(u=>tile(u,`mine ${C[u.k].r} ${u.flash?'flash':''}`,`${av(C[u.k].look,u.k)}<b class="${rn(u.k,u.flash)}">${esc(C[u.k].n)}</b><i>${'★'.repeat(u.star)}</i>`,u.id)).join('');
   const d=$('#deploy');if(d){d.style.width=(3+PZ/FW*94)+'%'}
   const W0=R.waves[R.wave-1];$('#arenaTag').innerHTML=`${W0.boss?'<span class="tagB">首领</span>':W0.judge?'<span class="tagJ">审判</span>':''} 第 ${R.wave} 波 · ${esc(W0.n)} · 敌人 ${W0.en.length}`;
   $('#capTxt').textContent=`上阵 ${us.length}/${R.fieldCap}`;
@@ -1999,7 +2006,7 @@ function renderField(){const pf=$('#pf');if(!pf)return;const W=pf.clientWidth,H=
   $('#syn').innerHTML=(syn.map(o=>`<span class="${o.lv?'on':''}" title="${esc(o.lv?o.t.d[o.lv-1]:o.t.d[0])}">${esc(o.t.n)} ${o.n}/${o.t.lv.join('/')}</span>`).join('')+cps.map(p=>`<span class="on" title="${esc(p.d)}">💞 ${esc(p.n)}</span>`).join('')+kin.map(p=>`<span class="on" title="${esc(p.d)}">🫂 ${esc(p.n)}</span>`).join(''))||'<span>同一本的角色凑够人数会触发羁绊</span>';
 }
 function renderBench(){const bs=bench();$('#benchBox').innerHTML=Array.from({length:R.benchCap},(_,i)=>bs[i]?ucHTML(bs[i]).replace('data-u=','data-drag='):'<div class="uc empty"></div>').join('');
-  $('#benchTxt').textContent=`${bs.length}/${R.benchCap} · 拖上战场 · 点开吸收`}
+  $('#benchTxt').textContent=`${bs.length}/${R.benchCap} · 拖上战场 · 点开吸收`;const lg=$('#rkey');if(lg)lg.innerHTML='<span class="rn-R">R</span><span class="rn-SR">SR</span><span class="rn-SSR">SSR</span><span class="rn-UR">UR</span><span class="rn-F">闪卡</span>'}
 addEventListener('resize',()=>{if(R&&!battle&&$('#pf'))renderField()});
 /* ---------- 拖拽 ---------- */
 let drag=null;
