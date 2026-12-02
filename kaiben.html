@@ -783,6 +783,19 @@ body.kb .kbTop{position:relative;z-index:2}
 .ultBan img{height:150%;align-self:flex-end;object-fit:contain;filter:drop-shadow(0 4px 8px #000)}
 .ultBan .t small{display:block;font-size:clamp(11px,1.6vw,16px);color:#fff;opacity:.9;text-shadow:0 1px 3px #000}
 .ultBan .t b{display:block;font-size:clamp(20px,3.6vw,40px);font-weight:900;color:#fff;letter-spacing:.06em;text-shadow:0 0 12px var(--c),0 2px 4px #000;font-family:'Noto Serif SC',serif}
+/* 店铺升级 / 每日 / 无尽 / 排行榜 */
+.metaRow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.metaRow button{min-height:48px;font-size:14px}.metaRow button small{display:block;font-size:11px;color:var(--gold);opacity:.9}
+@media(max-width:700px){.metaRow{grid-template-columns:repeat(2,1fr)}}
+.upgList{display:grid;gap:8px;max-height:56vh;overflow:auto}
+.upg{display:flex;align-items:center;gap:10px;background:#ffffff0a;border:1px solid #ffffff14;border-radius:10px;padding:8px 10px}
+.upg .ui{font-size:26px}.upg>div{flex:1}.upg p{margin:2px 0 0;font-size:12px;color:var(--mut)}.upg small{color:var(--gold)}.upg em{color:var(--mut);font-style:normal}
+.awkGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:56vh;overflow:auto;padding:2px}
+.awk{display:flex;flex-direction:column;align-items:center;padding:6px 4px;border-radius:10px;background:#ffffff08;border:1px solid #ffffff14}
+.awk .av{width:62px;height:74px;object-fit:contain}.awk b{font-size:12px;white-space:nowrap}.awk small{font-size:11px;color:var(--gold)}
+.awk.on{border-color:#c48aff;box-shadow:0 0 10px #c48aff66}
+.kbBoard{margin:6px 0 0;padding-left:22px;max-height:30vh;overflow:auto}.kbBoard li{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #ffffff10}
+.kbBoard li.me{color:var(--gold)}
 </style>
 </head>
 <body class="kb">
@@ -1787,7 +1800,7 @@ function playScene(lines,id,opt={}){
     const $v=s=>el.querySelector(s),box=$v('.vnBox'),nm=$v('.vnName'),tx=$v('.vnText');
     let i=0,typing=null,full='',auto=false,autoT=0,done=false,log=[],slots={L:null,R:null},last='L',got={};
     const setBg=b=>{const bg=$v('.vnBg');if(b==='black'){bg.style.backgroundImage='none';return}
-      const url=b==='store'?'kaiben/cg/store.webp':/^s\d$/.test(b)?`kaiben/${b}.webp`:`kaiben/${b}.webp`;bg.style.backgroundImage=`url(${url})`};
+      const url=b==='store'?'kaiben/cg/store.webp':b==='ktv'?'kaiben/cg/ktv.webp':/^s\d$/.test(b)?`kaiben/${b}.webp`:`kaiben/${b}.webp`;bg.style.backgroundImage=`url(${url})`};
     setBg(opt.bg||'store');
     const finish=()=>{if(done)return;done=true;VN.on=false;clearTimeout(autoT);el.classList.add('out');setTimeout(()=>el.remove(),380);if(id)vnMark(id);res(got)};
     const showP=(k)=>{const w=vnWho(k);if(!w||!w.img){['L','R'].forEach(s=>{const p=$v('.vnP.'+s);p.classList.remove('talk')});return}
@@ -1830,7 +1843,7 @@ function rwTxt(r){return r.gold?`💰+${r.gold}`:r.ess?`💎+${r.ess}`:r.aff?`�
 function applyRw(r){if(!R)return;if(r.gold)R.gold+=r.gold;if(r.ess)R.ess+=r.ess;if(r.aff){(M.aff=M.aff||{})[r.aff]=(M.aff[r.aff]||0)+1}if(r.end)R.ending=r.end;saveM()}
 // 关卡剧情点：只第一次播放（之后在标题页「剧情回顾」里重看）
 function storyKey(part){return 's'+R.stage+'.'+part}
-async function story(part,force){if(SIM()||!R||typeof STORY==='undefined')return {};const S=STORY['s'+R.stage];if(!S||!S[part])return {};
+async function story(part,force){if(SIM()||!R||R.mode||typeof STORY==='undefined')return {};const S=STORY['s'+R.stage];if(!S||!S[part])return {};
   const id=storyKey(part);if(vnSeen(id)&&!force)return {};return playScene(S[part],id,{bg:'s'+(R.stage+1)})}
 function needTut(part){return !SIM()&&!!R&&R.stage===0&&typeof STORY!=='undefined'&&!!STORY.s0&&!!STORY.s0[part]&&!vnSeen('tut.'+part)}
 async function tut(part){if(SIM()||!R||R.stage!==0||typeof STORY==='undefined'||!STORY.s0[part])return;const id='tut.'+part;if(vnSeen(id))return;await playScene(STORY.s0[part],id,{bg:'store'})}
@@ -1857,8 +1870,10 @@ const STORY={
 prologue:[
   {bg:'store'},
   ['','Plano，99 大华右边，有一块亮着霓虹的招牌——SPACE。'],
+  {bg:'ktv'},
   ['','这是一家 KTV，也是一家预约制的剧本杀店。'],
   ['','提前约好本子和 DM，打完一本推理，再去包厢吼两嗓子。这家店的客人，大多是这么玩的。'],
+  {bg:'store'},
   ['kc','欢迎来到 SPACE。我是老板 KC，那边那个凶巴巴的，是另一个老板翔哥。'],
   ['xiangge','……我没有凶。'],
   ['kc','今天你是新来的 DM。带本子、开包厢、修麦克风，都归你。'],
@@ -1934,7 +1949,8 @@ t_spin:[
   ['kc','横三条、竖三条、斜两条，一共 8 条线。'],
   ['kc','一条线上三个同职业，就请出一位那个职业的角色。'],
   ['kc','坦克、战士、刺客、法师、射手、辅助。🎭面具百搭，三个面具……会请出大反派。'],
-  ['kc','每摇一次花金币，同一波越摇越贵，一波最多 6 次。省着点，我们店穷。']
+  ['kc','每摇一次花金币。前 6 次便宜，再往后越摇越贵——钱多就多摇，想吃利息就省着。'],
+  ['kc','我们店穷，你自己掂量。']
 ],
 t_meter:[
   ['kevin','等等！我看了下数据——没连上线的符号也没浪费。'],
@@ -2803,7 +2819,7 @@ function newRun(stage,diff){Q=[];awarded=new Set();
      grid:Array(9).fill(null),spun:false,spinsUsed:0,spinMax:6,totalSpins:0,dry:0,nudgeLeft:1,
      wave1:{},units:[],uid:1,fieldCap:5,benchCap:8,freeSpins:0,
      items:{},cores:[],corePick:null,coreRerolls:0,shop:null,shopAge:0,shopRe:0,
-     waves:genWaves(stage,diff),log:[],won:0,lastWin:null,stats:{spins:0,lines:0,summons:0,jackpots:0}};
+     waves:META_MODE==='endless'?endlessWaves(diff):genWaves(stage,diff),log:[],won:0,lastWin:null,stats:{spins:0,lines:0,summons:0,jackpots:0}};
   // 开局送 2 个 R 角色
   // 通关上一章后接着打下一章：继承阵容、道具、上阵位
   const cy=M.carry&&M.carry[diff]&&M.carry[diff][stage];
@@ -2813,6 +2829,7 @@ function newRun(stage,diff){Q=[];awarded=new Set();
   if(stage===0)['chengzouliu','miaohongmo'].forEach(k=>{const u={id:R.uid++,k,lv:0,star:1,br:[],flash:0,x:null,y:null};R.units.push(u);place(u)});
   else{summon(rand(['T','F']),0,true);summon(rand(['M','S','H']),0,true)}
   refreshShop(true);
+  metaStart();
   M.run=R;M.runs++;saveM();
 }
 // 剧情里已经站在我们这边说过话的角色，不再当小怪出现
@@ -2885,7 +2902,7 @@ function gainLv(u,n){u.lv+=n;const T=STAR_LV[C[u.k].r];const want=u.lv>=T[1]?3:u
 function absorb(src,dst){gainLv(dst,absorbVal(src)+(R.cores.includes('recycle')?1:0));if(src.flash&&!dst.flash)dst.flash=1;R.units=R.units.filter(x=>x!==src);if(sel===src.id)sel=null}
 // 战斗引擎里个别技能看星级（如羌青瓷 3 星变身）
 const star=k=>{const u=R&&R.units.find(x=>x.k===k);return u?u.star:0};
-const unitMul=u=>STAR_MUL[u.star-1]*(1+.03*Math.min(u.lv,30)+.01*Math.max(0,u.lv-30))*(u.flash?1.5:1); // 30 级以后成长放缓，防止无限滚雪球
+const unitMul=u=>awakenMul(u)*STAR_MUL[u.star-1]*(1+.03*Math.min(u.lv,30)+.01*Math.max(0,u.lv-30))*(u.flash?1.5:1); // 30 级以后成长放缓，防止无限滚雪球
 
 /* ================= 弹窗队列（升星分支、核心三选一） ================= */
 let Q=[];function queue(x){if(SIM()){if(x.t==='branch'){const u=R.units.find(v=>v.id===x.id);if(u)u.br[x.tier]=Math.random()<.5?0:1}else{const o=coreOffer();if(o.length)takeCore(o[0])}return}Q.push(x)}
@@ -2894,7 +2911,7 @@ function runQueue(){if($('#modal').classList.contains('hide')===false)return;con
 
 /* ================= 老虎机 ================= */
 function drawSym(){const r={...R.reel};return wpick(r)}
-function spinCost(){if(R.freeSpins>0||R.wave1.freeNext)return 0;return Math.max(1,SPIN_COST(Math.max(0,R.spinsUsed-(R.cores.includes('extra')?1:0)))-(R.cores.includes('coupon')?1:0))}
+function spinCost(){if(R.freeSpins>0||R.wave1.freeNext)return 0;return Math.max(1,SPIN_COST(Math.max(0,R.spinsUsed-(R.cores.includes('extra')?1:0)))-(R.cores.includes('coupon')?1:0)-metaSpinDisc())}
 function canSpin(){return !busy&&!battle&&(R.freeSpins>0||R.gold>=spinCost())}
 let busy=false,awarded=new Set();
 function evalGrid(g){
@@ -3094,6 +3111,7 @@ function startWave(){
   for(const k in R.items){const it=IT[k],l=R.items[k];if(it.bt)it.bt(l,P);if(it.cls)P.filter(u=>C[u.key].cls===it.cls).forEach(u=>statUp(u,{hp:[.12,.2,.28][l-1],atk:[.12,.2,.28][l-1]}))}
   if(R.items.pack){const ks=Object.keys(IT).filter(k=>IT[k].bt&&!R.items[k]);shuffle(ks).slice(0,2).forEach(k=>{IT[k].bt(1,P);battle.ev.pack=(battle.ev.pack||[]).concat(IT[k].n)})}
   if(R.items.helm){P.forEach(u=>u.flags.revive=1);battle.ev.helm=1}
+  if(R.mode==='daily'){const dm=DAILY_MODS[R.dmod];if(dm.en)N.forEach(dm.en);if(dm.pl)P.forEach(dm.pl)}
   battle.bonus.p=applyBonus(P,'p');
   CP.forEach(k=>{const a=P.find(u=>u.key===k.a),b=P.find(u=>u.key===k.b);if(a&&b)battle.cps.push({a,b,k,e:0,side:'p'})});
   const sp=battle.bonus.p.sp;
@@ -3170,8 +3188,8 @@ function afterBattle(){R.pendingAfter=0;const b=$('#bt');if(b){b.className='hide
 }
 function nextWave(){
   R.wave++;
-  const interest=Math.min(5+(R.cores.includes('rich')?3:0),Math.floor(R.gold/10));
-  const inc=10+Math.min(10,R.wave)+interest+(R.lastWin?2:0)+(R.items.vault?[0,3,5,7][R.items.vault]:0);
+  const interest=Math.min(5+(R.cores.includes('rich')?3:0)+metaInterestCap(),Math.floor(R.gold/10));if(R.mode==='endless')R.stage=Math.floor((R.wave-1)/10)%7;
+  const inc=10+Math.min(10,R.wave)+interest+(R.lastWin?2:0)+(R.items.vault?[0,3,5,7][R.items.vault]:0)+(R.dailyInc||0);
   R.gold+=inc;R.spinsUsed=0;R.spun=false;R.dry=0;R.nudgeLeft=1+(R.cores.includes('nudge')?1:0);R.wave1={};R.grid=Array(9).fill(null);
   R.shopAge++;R.shopRe=0;if(R.shopAge>=2)refreshShop(true);
   saveM();renderAll();toast(`第 ${R.wave} 波 · 收入 ${inc} 金币（含利息 ${interest}）`);
@@ -3188,7 +3206,7 @@ async function midBossScene(W){const b=(W.en.find(e=>e.boss)||{}).k;if(!b)return
   const L=[['', '黑页最浓的地方，走出来一个人——'+(C[b]?C[b].n:'')+'。'],...(MIDV_LINES[b]||[]),['xiangge','首领波。输了扣 3 颗心，打赢拿 6 颗精华。']];
   await playScene(L.map(x=>x[0]===''?[null,x[1]]:x),'s'+R.stage+'.midboss.'+b,{bg:'s'+(R.stage+1)})}
 // 进入某一波时的剧情点
-async function waveStory(){if(SIM()||!R)return;const W=R.waves[R.wave-1];
+async function waveStory(){if(SIM()||!R||R.mode)return;const W=R.waves[R.wave-1];
   if(R.wave===2)await tut('t_nudge');
   if(R.ess>=8)await tut('t_seat');
   if(R.wave===3)await story('mid');
@@ -3201,13 +3219,15 @@ async function storyWin(){if(SIM()||typeof STORY==='undefined')return;const S=ST
   if(R.stage===6&&S.pick){const g=await playScene(S.pick,'s6.pick',{bg:'s7'});const e=(g&&g.end)||R.ending||'B';M.ending=M.ending||{};M.ending[e]=1;saveM();
     await playScene(S['end'+e],'s6.end'+e,{bg:'store'});return}
   await story('win')}
-function endRun(win){Q=[];const D=DIFF[R.diff],key=R.stage+':'+R.diff;
-  M.best[key]=Math.max(M.best[key]||0,win?R.waves.length:R.wave-1);
-  if(win){M.wins++;M.clear[R.stage]=Math.max(M.clear[R.stage]||0,['easy','normal','hell'].indexOf(R.diff)+1);
+function endRun(win){Q=[];const D=DIFF[R.diff],key=R.stage+':'+R.diff,gems=metaEnd(win),mode=R.mode;
+  if(!mode)M.best[key]=Math.max(M.best[key]||0,win?R.waves.length:R.wave-1);
+  if(win&&!mode){M.wins++;M.clear[R.stage]=Math.max(M.clear[R.stage]||0,['easy','normal','hell'].indexOf(R.diff)+1);
     if(STG[R.stage+1]){M.carry=M.carry||{};const cd=M.carry[R.diff]=(M.carry[R.diff]&&!M.carry[R.diff].units?M.carry[R.diff]:{});cd[R.stage+1]={stage:R.stage+1,units:JSON.parse(JSON.stringify(R.units.map(u=>({...u})))),items:Object.assign({},R.items),fieldCap:R.fieldCap,ess:Math.min(10,Math.floor(R.ess/2))};M.stage=R.stage+1}}
   const st=R.stats,stg=STG[R.stage];M.run=null;saveM();
   modal(`<h2 style="color:${win?'var(--gold)':'var(--red)'}">${win?'🎉 通关 · '+stg.n:'💀 本局结束'}</h2>
-   <p>${D.n} · 打到第 ${win?R.waves.length:R.wave} 波 / 共 ${R.waves.length} 波</p>
+   <p>${mode==='endless'?`♾️ 无尽 · ${D.n} · 打到第 ${R.wave} 波`:`${D.n} · 打到第 ${win?R.waves.length:R.wave} 波 / 共 ${R.waves.length} 波`}</p>
+   <p style="color:var(--gold)">💠 原石 +${gems}（现有 ${M.gems}，回首页「店铺升级」里用）</p>
+   ${mode==='endless'?`<p>♾️ 无尽模式最高：第 ${M.kb.e} 波</p>`:mode==='daily'?`<p>📅 今日挑战得分：${(R.wave-1)*100+R.hearts*10}（今日最好 ${M.kb.d[R.daily]}）</p>`:''}
    <p class="mut">拉杆 ${st.spins} 次 · 连线 ${st.lines} 条 · 召唤 ${st.summons} 次${st.jackpots?' · 大奖 '+st.jackpots+' 次':''}</p>
    ${win&&STG[R.stage+1]?`<p>解锁新关卡：<b>${STG[R.stage+1].n}</b></p><p class="mut">下一章会继承这次的阵容（${R.units.length} 人）和道具。</p>`:''}
    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="pri" data-home>回到首页</button></div>`,true);
@@ -3232,11 +3252,16 @@ function renderTitle(){if(SIM())return;document.body.className='kb';
    <div class="diffs">${Object.entries(DIFF).map(([k,d])=>`<button data-diff="${k}" class="${M.diff===k?'on':''}">${d.n}<br><small class="mut">${d.waves} 波 · ❤️${d.hearts}</small></button>`).join('')}</div>
    <div class="kbCard" style="font-size:13px;color:var(--mut)"><b style="color:var(--ink)">首领 · ${esc(C[STG[M.stage].boss].n)}</b>：${STG[M.stage].bd}<br>${(M.carry&&M.carry[M.diff]&&M.carry[M.diff][M.stage])?`<span style="color:var(--gold)">🎒 继承上一章阵容：${M.carry[M.diff][M.stage].units.length} 人</span><br>`:M.stage>0?'<span>没有上一章的阵容，从零开始（先通关上一章就能继承）</span><br>':''}最好成绩：${M.best[M.stage+':'+M.diff]?`第 ${M.best[M.stage+':'+M.diff]} 波`:'—'}</div>
    <div class="row" style="margin-top:14px"><button class="pri shine" data-start style="flex:1;min-height:56px;font-size:18px">🎰 开始冒险</button><button data-howto>怎么玩</button><button data-recap>📖 剧情回顾</button></div>
+   ${metaTitleHTML()}
   </div>`;
   SpaceSave.button($('#ssBtn'));
 }
 function howTo(){modal(`<h2>怎么玩</h2><div style="font-size:14px;line-height:1.8">
  <p>🎰 <b>拉杆</b>：3×3 老虎机，横竖斜共 8 条线。一条线三个同职业符号 → 召唤一个该职业的剧本杀角色。🎭 面具可以当任何职业，三个面具连线召唤大反派。</p>
+ <p>💰 <b>拉杆价格</b>：每波前 6 次是 3～8 金币，之后越来越贵（10、13、17…），不限次数。没花完的钱每 10 金币给 1 利息。</p>
+ <p>🎒 <b>章节继承</b>：通关一章，下一章带着这套阵容和道具开打；输了就用同一套阵容重打这一章。</p>
+ <p>🏛 <b>店铺升级</b>：每局结束按打到的波数发 💠 原石，回首页买天赋（开局更多金币、生命、上阵位…）或者让喜欢的角色觉醒（永久加属性）。</p>
+ <p>📅 <b>每日挑战</b>：每天固定关卡和特殊规则，所有人一样，比分数。♾️ <b>无尽</b>：通关第 7 章解锁，打到心掉光为止。🏆 登录存档账号后成绩会上排行榜。</p>
  <p>📜 <b>剧本卷轴</b>：同一转出现 3 个卷轴送 3 次免费转（4 个送 5 次，5 个以上送 8 次），免费转不花钱、不占本波次数。卷轴会挡住连线。</p>
  <p>🪙 <b>宝箱重转</b>：符号上会贴金币。同一转凑到 3 枚，金币锁住，其余格子再转 3 次，每出一枚新金币次数重置为 3。结束时拿走全部金币；锁满 6/7/8/9 格分别中迷你/小奖/大奖/巨奖奖池，送精华，大奖和巨奖还送角色。</p>
  <p>🔍 <b>线索槽</b>：没连上线的符号给本职业攒线索，攒满自动免费召唤，每一转都不白拉。连续空转还有保底。</p>
@@ -3335,6 +3360,121 @@ window.__K.botRun=botRun;
 window.__K.botCampaign=async function(diff,opt={}){M.carry={};const res=[];for(let s=0;s<7;s++){const r=await botRun(s,diff,opt);res.push(r.win);if(r.win&&R===null){}if(!r.win)break;
   // botRun 不走 endRun，这里手动存继承
   }return res};
+
+/* ================= 长期养成 + 无尽 + 每日挑战 + 排行榜 =================
+   原石：每局结束按打到的波数发，存在 M.gems
+   店铺升级（天赋）：M.tal[k]=等级，开局生效
+   觉醒：M.awk[角色]=1..3，该角色永久加属性（喜欢谁就养谁）
+   无尽：通关第 7 章后解锁，一直打到心掉光；每日挑战：每天固定关卡+规则，所有人一样
+*/
+const TAL={
+ gold:{n:'开门红',ic:'💰',max:3,cost:[8,16,30],d:l=>`开局金币 +${5*l}`},
+ ess:{n:'精华袋',ic:'💎',max:3,cost:[8,16,30],d:l=>`开局精华 +${2*l}`},
+ heart:{n:'护身符',ic:'❤️',max:2,cost:[20,45],d:l=>`开局生命 +${l}`},
+ bench:{n:'加长备战席',ic:'🪑',max:1,cost:[25],d:l=>`备战席 +${2*l} 格`},
+ seat:{n:'加座',ic:'🎟️',max:1,cost:[60],d:l=>`开局上阵人数 +${l}`},
+ vip:{n:'熟客价',ic:'🏷️',max:1,cost:[30],d:l=>`每波前 6 次拉杆各便宜 ${l} 金币`},
+ clue:{n:'线索达人',ic:'🔍',max:2,cost:[15,35],d:l=>`线索槽少 ${l} 格就满`},
+ rich:{n:'利滚利',ic:'🏦',max:2,cost:[20,40],d:l=>`利息上限 +${2*l}`}
+};
+const AWK_COST=[20,40,80],AWK_MUL=[1,1.08,1.16,1.25];
+const tal=k=>(M&&M.tal&&M.tal[k])||0;
+const awkLv=k=>(M&&M.awk&&M.awk[k])||0;
+const awakenMul=u=>AWK_MUL[awkLv(u.k||u.key)]||1;
+let META_MODE=null; // 'endless' | 'daily' | null（开新局前设置）
+const ENDLESS_OK=()=>(M.clear[6]||0)>0;
+
+// 开局时套上天赋；无尽/每日的规则
+function metaStart(){if(!R)return;
+  R.gold+=5*tal('gold');R.ess+=2*tal('ess');R.hearts+=tal('heart');R.maxHearts=R.hearts;R.benchCap+=2*tal('bench');R.fieldCap+=tal('seat');R.meterMax-=tal('clue');
+  if(META_MODE){R.mode=META_MODE;if(META_MODE==='endless')R.stage=0;if(META_MODE==='daily'){R.daily=dayKey();const dm=DAILY_MODS[dailyMod()];R.dmod=dailyMod();if(dm.start)dm.start()}}
+  META_MODE=null}
+function metaInterestCap(){return 2*tal('rich')}
+function metaSpinDisc(){return R&&R.spinsUsed<6?tal('vip'):0}
+
+// 每局结束发原石；无尽/每日记成绩并上传
+function metaEnd(win){if(!R)return 0;const waves=win?R.waves.length:Math.max(0,R.wave-1);
+  let g=R.mode?Math.floor(waves/2):waves+(win?[10,18,30][['easy','normal','hell'].indexOf(R.diff)]:0);
+  M.gems=(M.gems||0)+g;M.kb=M.kb||{};
+  if(R.mode==='endless'){M.kb.e=Math.max(M.kb.e||0,waves)}
+  if(R.mode==='daily'){const sc=waves*100+R.hearts*10;M.kb.d=M.kb.d||{};M.kb.d[R.daily]=Math.max(M.kb.d[R.daily]||0,sc);
+    const ks=Object.keys(M.kb.d).sort();ks.slice(0,-3).forEach(k=>delete M.kb.d[k])}
+  saveM();return g}
+
+// ---------- 无尽 ----------
+function endlessWaves(diff){const D=DIFF[diff],ws=[];
+  for(let w=1;w<=300;w++){const boss=w%10===0,judge=!boss&&w%5===0,si=Math.floor((w-1)/10)%7,st=STG[si];
+    const mul=D.es*2.2*(1+.16*Math.floor((w-1)/10))*(w<=3?.32+.06*w:.4+.075*Math.min(w,30))*(1+.012*Math.max(0,w-30));
+    const pool=Object.keys(C).filter(k=>!VILL.includes(k));const pick=n=>shuffle(pool).slice(0,n);
+    let en;if(boss)en=[{k:st.boss,boss:1},...pick(Math.min(4,2+Math.floor(w/20))).map(k=>({k}))];
+    else if(judge)en=Array.from({length:Math.min(8,4+Math.floor(w/10))},()=>({e:rand(['thug','gun','spy','guard','medic'])}));
+    else if(w<=2)en=Array.from({length:1+w},(_,i)=>({e:i===w?'gun':'thug'})); // 开头两波先给打手热身
+    else en=pick(Math.min(7,2+Math.floor(w/6))).map(k=>({k}));
+    ws.push({w,n:WAVE_N[(w-1)%WAVE_N.length],judge,boss,last:false,mul,en})}
+  return ws}
+
+// ---------- 每日挑战 ----------
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const daySeed=()=>{let h=2166136261;for(const c of dayKey())h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const dailyStage=()=>daySeed()%7,dailyMod=()=>(daySeed()>>>3)%DAILY_MODS.length;
+const DAILY_MODS=[
+ {n:'土豪日',d:'开局金币 ×2，但敌人攻击 +15%',start:()=>{R.gold*=2},en:u=>{u.atk*=1.15}},
+ {n:'坦克节',d:'转轴上坦克和战士符号更多，敌人生命 +20%',start:()=>{R.reel.T+=3;R.reel.F+=3},en:u=>{u.mhp*=1.2;u.hp=u.mhp}},
+ {n:'暗杀夜',d:'刺客符号更多，所有人攻速 +25%',start:()=>{R.reel.A+=4},en:u=>{u.as*=1.25},pl:u=>{u.as*=1.25}},
+ {n:'面具舞会',d:'面具（万能）符号翻倍，敌人攻击 +10%',start:()=>{R.reel.J*=2},en:u=>{u.atk*=1.1}},
+ {n:'穷店长',d:'开局没钱，但每波收入 +6',start:()=>{R.gold=0;R.dailyInc=6}},
+];
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// 每日挑战：用当天的种子生成关卡（敌人和开局一样），转轴照常随机
+function startDaily(){const rnd=Math.random,sk=window.__SK;Math.random=mulberry(daySeed());window.__SK=1e-9; // 每日挑战不吃章节加强（没有继承阵容）
+  try{META_MODE='daily';newRun(dailyStage(),'normal');const base=genWaves(0,'normal');R.waves.forEach((w,i)=>{if(base[i])w.mul=base[i].mul*1.3*(w.boss?.9:1)})}finally{Math.random=rnd;window.__SK=sk}}
+function startEndless(){META_MODE='endless';newRun(6,M.diff)}
+
+// ---------- 排行榜 ----------
+const BOARD_URL=()=>(/^(localhost|127\.)/.test(location.hostname)?'http://127.0.0.1:8787':'https://whodunit-save.newtycoonent.workers.dev')+'/leaderboard?game=kaiben&date='+dayKey();
+async function showBoard(){modal(`<h2>🏆 排行榜</h2><p class="mut">读取中…</p>`);let b=null;
+  try{const r=await fetch(BOARD_URL());if(r.ok)b=await r.json()}catch(e){}
+  const me=(SpaceSave.player&&SpaceSave.player())||'';
+  const list=(a,f)=>a&&a.length?`<ol class="kbBoard">${a.map(x=>`<li class="${x.name===me?'me':''}"><b>${esc(x.name)}</b><span>${f(x)}</span></li>`).join('')}</ol>`:'<p class="mut">还没有人上榜。</p>';
+  const kb=b&&b.kaiben;
+  modal(`<h2>🏆 排行榜</h2>
+   ${me?'':'<p class="mut">登录存档账号（右上角）后，成绩才会上榜。</p>'}
+   <h3>📅 今日挑战 · ${dayKey()}</h3>${kb?list(kb.daily,x=>x.score+' 分'):'<p class="mut">连不上排行榜服务器。</p>'}
+   <h3 style="margin-top:14px">♾️ 无尽模式 · 最高波数</h3>${kb?list(kb.endless,x=>'第 '+x.wave+' 波'):''}
+   <p class="mut" style="margin-top:10px">我的成绩：无尽 ${M.kb&&M.kb.e?'第 '+M.kb.e+' 波':'—'} · 今日 ${M.kb&&M.kb.d&&M.kb.d[dayKey()]?M.kb.d[dayKey()]+' 分':'—'}</p>
+   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="pri" data-closem>关闭</button></div>`)}
+
+// ---------- 店铺升级（天赋 + 觉醒）页 ----------
+function showUpgrade(tab){tab=tab||'tal';const g=M.gems||0;
+  const talH=Object.entries(TAL).map(([k,t])=>{const l=tal(k),c=t.cost[l];return `<div class="upg"><span class="ui">${t.ic}</span><div><b>${t.n}</b> <small>${l}/${t.max}</small><p>${t.d(Math.max(1,l))}${l<t.max&&l>0?` → ${t.d(l+1)}`:''}</p></div>${l>=t.max?'<em>已满</em>':`<button class="${g>=c?'pri':''}" data-tal="${k}" ${g>=c?'':'disabled'}>💠 ${c}</button>`}</div>`}).join('');
+  const keys=Object.keys(C).filter(k=>C[k].cls!=='V').sort((a,b)=>awkLv(b)-awkLv(a)||C[a].n.localeCompare(C[b].n,'zh'));
+  const awkH=`<p class="mut">挑你最喜欢的角色觉醒：永久生命和攻击 +8% / +16% / +25%，每一局都有效。</p><div class="awkGrid">${keys.map(k=>{const l=awkLv(k),c=AWK_COST[l];return `<button class="awk ${l?'on':''}" data-awk="${k}" ${l>=3||g<c?'disabled':''} title="${esc(C[k].n)}">${av(C[k].look,k)}<b>${clsIco(C[k].cls)}${esc(C[k].n)}</b><small>${l>=3?'已满':`${'★'.repeat(l)} · 💠${c}`}</small></button>`}).join('')}</div>`;
+  modal(`<h2>🏛 店铺升级 <small style="float:right;color:var(--gold)">💠 原石 ${g}</small></h2>
+   <p class="mut">原石：每局结束按打到的波数发，通关还有额外奖励。</p>
+   <div class="row" style="gap:8px;margin:8px 0"><button class="${tab==='tal'?'pri':''}" data-upg="tal">天赋</button><button class="${tab==='awk'?'pri':''}" data-upg="awk">觉醒</button></div>
+   ${tab==='tal'?`<div class="upgList">${talH}</div>`:awkH}
+   <div class="row" style="justify-content:flex-end;margin-top:12px"><button data-closem>关闭</button></div>`)}
+
+// 标题页上的入口按钮
+function metaTitleHTML(){const ok=ENDLESS_OK();return `<div class="metaRow">
+  <button data-upg="tal">🏛 店铺升级 <small>💠${M.gems||0}</small></button>
+  <button data-daily>📅 每日挑战 <small>${esc(DAILY_MODS[dailyMod()].n)}</small></button>
+  <button data-endless ${ok?'':'disabled'} title="${ok?'':'通关第 7 章后解锁'}">♾️ 无尽模式${ok?'':' 🔒'}</button>
+  <button data-board>🏆 排行榜</button></div>`}
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-upg],[data-tal],[data-awk],[data-daily],[data-endless],[data-board]');if(!t||SIM())return;const d=t.dataset;
+  if(d.upg!=null){showUpgrade(d.upg);return}
+  if(d.tal){const k=d.tal,l=tal(k),c=TAL[k].cost[l];if(l<TAL[k].max&&(M.gems||0)>=c){M.gems-=c;(M.tal=M.tal||{})[k]=l+1;saveM();toast(`${TAL[k].ic} ${TAL[k].n} 升到 ${l+1} 级`)}showUpgrade('tal');if(!R)renderTitle();return}
+  if(d.awk){const k=d.awk,l=awkLv(k),c=AWK_COST[l];if(l<3&&(M.gems||0)>=c){M.gems-=c;(M.awk=M.awk||{})[k]=l+1;saveM();toast(`✨ ${C[k].n} 觉醒 ${l+1} 级`)}showUpgrade('awk');if(!R)renderTitle();return}
+  if(d.daily!=null){const dm=DAILY_MODS[dailyMod()],done=M.kb&&M.kb.d&&M.kb.d[dayKey()];
+    modal(`<h2>📅 每日挑战 · ${dayKey()}</h2><p>今天：<b>第 ${dailyStage()+1} 章 · ${esc(STG[dailyStage()].n)}</b> · 一般难度</p><p>规则「<b>${esc(dm.n)}</b>」：${esc(dm.d)}</p><p class="mut">所有人今天的关卡和敌人都一样，比谁打得远。分数 = 波数×100 + 剩余生命×10。${done?`<br>你今天最好：<b>${done} 分</b>（可以再挑战刷新）`:''}</p>
+     <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button data-closem>再想想</button><button class="pri" data-daygo>开始挑战</button></div>`);return}
+  if(d.endless!=null){if(!ENDLESS_OK())return;modal(`<h2>♾️ 无尽模式</h2><p>从零开始，一直打到生命掉光。每 10 波一个首领，敌人越来越强，场景跟着换。</p><p class="mut">难度按标题页选的（${DIFF[M.diff].n}）。你的最高：${M.kb&&M.kb.e?'第 '+M.kb.e+' 波':'—'}</p><div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button data-closem>再想想</button><button class="pri" data-endgo>开始</button></div>`);return}
+  if(d.board!=null){showBoard();return}
+},true);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-daygo],[data-endgo]');if(!t||SIM())return;
+  if(M.run&&!confirm('上一局还没打完，开始新的会放弃它。继续吗？'))return;
+  closeM();if(t.dataset.daygo!=null)startDaily();else startEndless();sel=null;renderAll();toast(R.mode==='daily'?'📅 每日挑战开始':'♾️ 无尽模式开始')},true);
 
 const rn=(k,f)=>f?'rn-F':'rn-'+(C[k]?C[k].r:'R');
 /* ================= 备战界面：战场（拖拽布阵）+ 老虎机 + 商店页 ================= */
