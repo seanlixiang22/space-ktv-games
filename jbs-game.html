@@ -315,6 +315,10 @@ const C={
    look:{hair:'#9a6b43',out:'#f1ece3',acc:'#c8323c',st:'curly',x:'rose'},
    sk:'偷天换日',sd:'偷走目标的护盾和增益，交给黛利拉或自己；被动闪避 20%',
    lines:['猜猜看，玫瑰在哪只手里？','我不偷钱，只偷心。','小黛今天也很可爱。']},
+ aqinv:{n:'女阿奇',b:'LM',r:'SR',role:'神偷',rng:'m',hp:700,atk:60,arm:15,as:0.85,mp:80,dodge:.2,
+   look:{hair:'#141014',out:'#1a1416',acc:'#c8323c',st:'long',x:'rose'},
+   sk:'偷天换日',sd:'偷走目标的护盾和增益，交给黛利拉或自己；被动闪避 20%',
+   lines:['看好了，我手里什么都没有。','红桃 A，从来不会出错。','想要的东西，我自己来拿。']},
  jiangbojia:{n:'蒋伯驾',b:'LM',r:'SR',role:'绅士',rng:'r',hp:650,atk:58,arm:12,as:0.95,mp:90,
    look:{hair:'#141114',out:'#f4f1ea',acc:'#d6b25a',st:'short',x:'glasses'},
    sk:'军火报价单',sd:'全队攻击 +12%（本场最多叠 2 层），并沉默目标 2 秒',
@@ -584,7 +588,7 @@ const TRAITS=[
  ...Object.keys(BOOK_SP).map(b=>({k:'book_'+b,book:b,n:BOOKS[b],test:u=>C[u].b===b,lv:[3,5],d:['本作成员生命和攻击 +10%','本作成员生命和攻击 +20%；'+BOOK_SP[b]]})),
  {k:'villain',n:'大反派',test:u=>VILLAINS.includes(u),lv:[2,3,5],d:['反派生命低于 50% 时攻击 +30%','另外：我方每击倒一人，反派回复 15% 生命','另外：反派攻击生命低于 15% 的敌人直接处决']},
  {k:'detective',n:'名侦探',test:u=>DETECTIVES.includes(u),lv:[2],d:['全队暴击率 +15%']},
- {k:'gang',n:'狂草帮',test:u=>['aoding','aqi','delila'].includes(u),lv:[2,3],d:['成员生命 +15%','成员生命 +30%']},
+ {k:'gang',n:'狂草帮',test:u=>['aoding','aqi','aqinv','delila'].includes(u),lv:[2,3],d:['成员生命 +15%','成员生命 +30%']},
  {k:'kill',n:'杀手',test:u=>['delila','yisa'].includes(u),lv:[2],d:['成员暴击率 25%（2 倍伤害）']},
  {k:'doc',n:'医生',test:u=>['qiangqingci','miaohongmo'].includes(u),lv:[2],d:['全队治疗和护盾效果 +30%']}
 ];
@@ -1029,7 +1033,7 @@ function skill(u){
     case 'chengzouliu':{const t=al.find(a=>a.key==='chengyuhuai')||topAtk(al);castFx(u,'哥哥看我');shield(u,t,150*m);t.mp=Math.min(t.mmp,t.mp+30);break}
     case 'yisa':{const t=back(fs);castFx(u,'蛇系突袭');dmg(u,t,atkOf(u)*1.5,false);addDot(t,'毒',40*m,4);break}
     case 'miaohongmo':{castFx(u,'手术刀');heal(u,lowest(al),180*m);addDot(pickTarget(u)||fs[0],'血',25*m,4);break}
-    case 'aqi':{const t=pickTarget(u);castFx(u,'偷天换日');const got=t.sh;t.sh=0;const bs=t.buffs.filter(b=>b.atk>0||b.as>0);t.buffs=t.buffs.filter(b=>!bs.includes(b));const to=al.find(a=>a.key==='delila')||u;to.sh+=got;to.buffs.push(...bs);dmg(u,t,atkOf(u)*1.5,false);break}
+    case 'aqi':case 'aqinv':{const t=pickTarget(u);castFx(u,'偷天换日');const got=t.sh;t.sh=0;const bs=t.buffs.filter(b=>b.atk>0||b.as>0);t.buffs=t.buffs.filter(b=>!bs.includes(b));const to=al.find(a=>a.key==='delila')||u;to.sh+=got;to.buffs.push(...bs);dmg(u,t,atkOf(u)*1.5,false);break}
     case 'jiangbojia':{castFx(u,'军火报价单');if((u.flags.quote||0)<2){u.flags.quote=(u.flags.quote||0)+1;al.forEach(a=>a.buffs.push({atk:.12,t:999}))}const t=pickTarget(u);t.st.sil=2;dmg(u,t,atkOf(u)*1.2,false);break}
     case 'xiaoxuyan':{const t=al.find(a=>a.key==='jiangbojia'&&a!==u)||lowest(al.filter(a=>a!==u).length?al.filter(a=>a!==u):al);castFx(u,'好舅舅');shield(u,t,400*m);if(t!==u){t.guardBy=u;t.st.guarded=4}break}
     case 'delila':{const t=pickTarget(u);castFx(u,'疯批杀女');for(let i=0;i<5;i++)setTimeout(()=>{if(battle&&u.alive&&t.alive)dmg(u,t,atkOf(u)*.8,false)},i*90);break}

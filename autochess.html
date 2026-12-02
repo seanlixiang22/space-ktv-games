@@ -130,7 +130,7 @@ footer{padding:10px 12px 24px;display:flex;flex-direction:column;align-items:cen
 :root{--bg:#0b0716;--wood:#160f2a;--wood2:#1b1233;--panel:rgba(20,13,40,.82);--ink:#f4ecff;--mute:#a99cc7;--gold:#ffc85a;
   --pink:#ff4fb8;--cyan:#38e1ff;--c1:#b9b4c8;--c2:#4fe08a;--c3:#4fb4ff;--c4:#d58bff;--line:#3b2a66;
   --cell:min(60px,calc((100vw - 24px)/8/1.25))}
-body{background:#07040f url(autochess/bg.webp?v=1) center top/cover fixed;position:relative}
+body{background:#07040f url(autochess-bg.webp?v=1) center top/cover fixed;position:relative}
 body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(10,5,25,.35),rgba(6,3,14,.88) 75%);pointer-events:none;z-index:0}
 #top,main,footer{position:relative;z-index:1}
 html{overflow-x:hidden}body{overflow-x:hidden}#center{max-width:100vw;overflow-x:clip;overflow-y:visible;padding-top:4px}
@@ -647,9 +647,10 @@ body.overtime #banner{color:#ff8a9a}
 <div id="splash"><div id="splashT"></div></div>
 <div id="overlay"><div class="modal" id="modal"></div></div>
 
+<script src="autochess-assets.js?v=1"></script>
 <script>
 {
-const AV=new Proxy({},{get:(o,k)=>'autochess/'+String(k)+'.webp?v='+(typeof BOSS!=='undefined'&&BOSS[k]?2:1)});
+const AV=new Proxy({},{get:(o,k)=>(window.ACPACK&&ACPACK[String(k)])||'autochess/'+String(k)+'.webp?v='+(typeof BOSS!=='undefined'&&BOSS[k]?2:1)});
 const TRAITS={
   bar:{n:'酒馆帮',i:'🍸',lv:[2,4,6,8],d:['成员施法时，2格内友军攻速 +10%（3秒，只刷新不叠加）','成员施法时，2格内友军攻速 +20%（3秒）','成员施法时，2格内友军攻速 +35%（3秒）','成员施法时，2格内友军攻速 +55%（3秒）']},
   jbs:{n:'剧本杀帮',i:'🎭',lv:[2,4,6,8],d:['开局随机指定一名敌人为凶手🔪，全队对其伤害 +30%','对凶手伤害 +60%；凶手死后立刻改选攻击最高的敌人','对凶手伤害 +100%；凶手死亡时全体敌人眩晕1秒','对凶手伤害 +150%；凶手死亡时全体敌人眩晕1.5秒']},
