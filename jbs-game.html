@@ -419,6 +419,8 @@ P('weishangli','卫上黎','RG','SSR','t','长姐',L('#141114','#8a2a2a','#e3b42
  [['shield','aall',220],['taunt','self',2]],['都站到我身后。','子谣，别哭。','卫家的女儿，不跪。'],{pass:{meleeRed:.15}});
 P('lianshijiang','连世疆','RG','SSR','f','将军',L('#3a2a20','#4a4a4a','#c8323c','short','axe'),'戍边','对前排敌人造成 1.6 倍伤害并眩晕 1 秒；被动：近战伤害减免 25%',
  [['hit','front',1.6],['stun','front',1]],['北境不能丢。','文瑙，信收到了。','将士的命也是命。'],{pass:{meleeRed:.25}});
+P('lianyuelou','连玥楼','RG','SR','h','连家小妹',L('#1a1414','#c8323c','#e7b24a','long','cup'),'举杯','治疗全队并让全队攻击 +18% 5 秒',
+ [['heal','aall',60],['buff','aall','atk',.18,5]],['来，先干一杯！','两位哥哥，等我。','边关的酒，比宫里的好喝。']);
 /* 窃云台 */
 P('huaining','怀宁','QY','R','h','公主',L('#141114','#f0c9d6','#e3b42e','long'),'只想活着','治疗自己和生命最低的队友；被动：第一次被击倒时以 1 点生命活下来',
  [['heal','self',120],['heal','alow',120]],['我只想活着。','哥哥们别吵了。','宫墙好高啊。'],{pass:{lastStand:1}});
@@ -546,6 +548,7 @@ const KIN=[
  {a:'aoding',b:'delila',n:'类父·黛利拉',d:'黛利拉生命 +15%，奥丁攻击 +10%',sa:{atk:.1},sb:{hp:.15}},
  {a:'aoding',b:'yisa',n:'类父·以撒',d:'以撒生命 +15%，奥丁攻击 +10%',sa:{atk:.1},sb:{hp:.15}},
  {a:'chengyuhuai',b:'chengzouliu',n:'兄妹',d:'两人开局法力 +20',sa:{mp:20},sb:{mp:20}},
+ {a:'lianshijiang',b:'lianyuelou',n:'连家兄妹',d:'两人开局法力 +30',sa:{mp:30},sb:{mp:30}},{a:'liwennao',b:'lianyuelou',n:'拌嘴兄妹',d:'两人开局法力 +30',sa:{mp:30},sb:{mp:30}},
  {a:'adam',b:'feiyi',n:'兄妹',d:'菲伊生命 +15%，亚当治疗 +20%',sa:{mp:20},sb:{hp:.15}},
  {a:'butler',b:'adam',n:'舅甥·亚当',d:'亚当受到伤害 −15%，管家护甲 +15',sa:{arm:15},sb:{taken:.85}},
  {a:'butler',b:'feiyi',n:'舅甥·菲伊',d:'菲伊受到伤害 −15%，管家护甲 +15',sa:{arm:15},sb:{taken:.85}},
